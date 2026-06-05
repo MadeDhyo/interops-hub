@@ -22,15 +22,12 @@ class SuratMasukController extends ResourceController
         $page = $this->request->getVar('page') ?? 1;
         $limit = $this->request->getVar('limit') ?? 10;
 
-        // Query Builder untuk Filter
-        if ($search) {
-            $model->groupStart()
-                  ->like('kepada', $search)
-                  ->orLike('dari', $search)
-                  ->orLike('perihal', $search)
-                  ->orLike('no_surat', $search)
-                  ->groupEnd();
+        // 1. Eksekusi "Smart Search" (Fuzzy Logic) kalau ada keyword
+        if (!empty($search)) {
+            $model->smartSearch($search);
         }
+
+        // 2. Eksekusi Filter Tanggal
         if ($startDate) $model->where('tanggal_masuk >=', $startDate);
         if ($endDate) $model->where('tanggal_masuk <=', $endDate);
 
@@ -38,7 +35,7 @@ class SuratMasukController extends ResourceController
         $data = $model->orderBy('id', 'DESC')->paginate($limit, 'default', $page);
         $pager = $model->pager;
 
-        // Hitung Global Stats buat Chart (Langsung dari Database = Super Cepat)
+        // Hitung Global Stats buat Chart
         $stats = [
             'total'   => $db->table('surat_masuk')->countAll(),
             'pending' => $db->table('surat_masuk')->where('status', 'pending')->countAllResults(),
