@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # 1. Aplikasi InterOps-Hub lo
+  app:
+    build: .
+    container_name: interops_app
+    ports:
+      - "5050:80" # Akses di localhost:5050
+    volumes:
+      - .:/var/www/html # Sinkronisasi kodingan lokal sama container
+    depends_on:
+      - db
+    networks:
+      - interops_net
+
+  # 2. Database MySQL
+  db:
+    image: mysql:8.0
+    container_name: interops_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: interops_hub # Otomatis ngebikinin DB ini
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql # Biar data gak hilang pas container mati
+    networks:
+      - interops_net
+
+  # 3. phpMyAdmin (Buat cek data gampang)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: interops_pma
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "8080:80" # Akses di localhost:8080
+    depends_on:
+      - db
+    networks:
+      - interops_net
+
+networks:
+  interops_net:
+
+volumes:
+  db_data:
