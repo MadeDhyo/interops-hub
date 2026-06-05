@@ -35,20 +35,32 @@
         const btnK = document.getElementById('tab-btn-keluar');
         const viewM = document.getElementById('view-masuk');
         const viewK = document.getElementById('view-keluar');
-        const btnTambah = document.getElementById('btn-tambah');
+        const btnTambah = document.getElementById('btn-tambah'); // Ini bisa null kalau pimpinan login
 
         if (mode === 'masuk') {
             btnM.className = "pb-3 text-sm font-bold border-b-2 border-cyber-accent text-cyber-accent transition-all";
             btnK.className = "pb-3 text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-all";
             viewM.classList.remove('hidden'); viewK.classList.add('hidden');
-            btnTambah.innerText = "+ Input Surat Masuk"; btnTambah.setAttribute('onclick', 'openModalMasuk()');
+            
+            // Cek dulu tombolnya ada apa nggak
+            if (btnTambah) {
+                btnTambah.innerText = "+ Input Surat Masuk"; 
+                btnTambah.setAttribute('onclick', 'openModalMasuk()');
+            }
+            
             renderMasukTable(dataMasuk);
             renderPagination(pageMasuk, totalPageMasuk);
         } else {
             btnK.className = "pb-3 text-sm font-bold border-b-2 border-cyber-accent text-cyber-accent transition-all";
             btnM.className = "pb-3 text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-all";
             viewK.classList.remove('hidden'); viewM.classList.add('hidden');
-            btnTambah.innerText = "+ Input Surat Keluar"; btnTambah.setAttribute('onclick', 'openModalKeluar()');
+            
+            // Cek dulu tombolnya ada apa nggak
+            if (btnTambah) {
+                btnTambah.innerText = "+ Input Surat Keluar"; 
+                btnTambah.setAttribute('onclick', 'openModalKeluar()');
+            }
+            
             renderKeluarTable(dataKeluar);
             renderPagination(pageKeluar, totalPageKeluar);
         }

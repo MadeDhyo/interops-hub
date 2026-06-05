@@ -1,25 +1,24 @@
 <?= $this->extend('layout/main') ?>
 
 <?= $this->section('content') ?>
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-        <div class="space-y-4">
-            <div class="bg-cyber-800 p-4 rounded-lg border border-gray-700 shadow-lg">
-                <div class="text-xs text-gray-400 font-bold uppercase">Total Surat Masuk</div>
-                <div id="stat-total-masuk" class="text-3xl font-bold text-white mt-1">0</div>
-            </div>
-            <div class="bg-cyber-800 p-4 rounded-lg border border-gray-700 shadow-lg border-l-4 border-yellow-500">
-                <div class="text-xs text-yellow-500 font-bold uppercase">Surat Pending</div>
-                <div id="stat-pending" class="text-3xl font-bold text-white mt-1">0</div>
-            </div>
-            <div class="bg-cyber-800 p-4 rounded-lg border border-gray-700 shadow-lg border-l-4 border-red-500">
-                <div class="text-xs text-red-400 font-bold uppercase">Melewati SLA (🚨)</div>
-                <div id="stat-sla" class="text-3xl font-bold text-white mt-1">0</div>
-            </div>
-            <div class="bg-cyber-800 p-4 rounded-lg border border-gray-700 shadow-lg">
-                <div class="text-xs text-gray-400 font-bold uppercase">Total Surat Keluar</div>
-                <div id="stat-keluar" class="text-3xl font-bold text-white mt-1">0</div>
-            </div>
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+        <h2 class="text-2xl font-bold text-white tracking-wide flex items-center gap-2">
+            <span class="w-2 h-6 bg-cyber-accent rounded-sm shadow-[0_0_10px_#06b6d4]"></span>
+            Executive Dashboard
+        </h2>
+        
+        <div class="flex items-center gap-4 bg-cyber-800 border border-gray-700 px-4 py-2 rounded-lg shadow-lg">
+            <span class="text-gray-400 text-sm">
+                Welcome, <strong class="text-white"><?= session()->get('nama_lengkap') ?></strong> 
+                <span class="text-cyber-accent bg-cyan-900/30 px-2 py-0.5 rounded text-[10px] uppercase font-bold ml-1 border border-cyan-500/30">
+                    <?= session()->get('role') ?>
+                </span>
+            </span>
+            <div class="w-px h-4 bg-gray-600"></div> <a href="/logout" class="text-red-400 hover:text-white hover:bg-red-500 bg-red-900/20 border border-red-500/50 px-3 py-1 rounded text-xs font-bold transition-all shadow-inner">
+                LOGOUT
+            </a>
         </div>
+    </div>
         <div class="lg:col-span-3 bg-cyber-800 p-4 rounded-lg border border-gray-700 shadow-lg">
             <div id="analytics-chart"></div>
         </div>
@@ -51,9 +50,11 @@
                 <button onclick="exportToCSV()" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded text-sm font-bold transition-all">
                     🟢 Export Excel (.csv)
                 </button>
-                <button id="btn-tambah" onclick="openModalMasuk()" class="bg-cyber-accent hover:bg-cyan-400 text-cyber-900 px-5 py-2 rounded text-sm font-bold transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)]">
-                    + Input Surat Masuk
-                </button>
+                <?php if(session()->get('role') === 'admin' || session()->get('role') === 'staf_ops'): ?>
+                    <button id="btn-tambah" onclick="openModalMasuk()" class="bg-cyber-accent hover:bg-cyan-400 text-cyber-900 px-5 py-2 rounded text-sm font-bold transition-all shadow-[0_0_15px_rgba(6,182,212,0.3)]">
+                        + Input Surat Masuk
+                    </button>
+                <?php endif; ?>
             </div>
         </div>
 

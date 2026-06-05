@@ -9,4 +9,24 @@ $routes->post('api/surat-masuk/update/(:num)', 'Api\SuratMasukController::update
 $routes->get('api/logs', 'Api\SuratMasukController::getLogs');
 $routes->get('api/surat-keluar', 'Api\SuratKeluarController::index');
 $routes->post('api/surat-keluar', 'Api\SuratKeluarController::create');
-$routes->get('/', 'Dashboard::index');
+
+// ==========================================
+// RUTE AUTENTIKASI (PUBLIK)
+// ==========================================
+$routes->get('/', 'Auth::index'); // Biar pas buka localhost:5050 langsung dilempar ke login
+$routes->get('/login', 'Auth::index');
+$routes->post('/login/attempt', 'Auth::attemptLogin');
+$routes->get('/logout', 'Auth::logout');
+$routes->get('/benerin-password', 'Auth::perbaiki_password');
+
+// ==========================================
+// RUTE TERPROTEKSI (WAJIB LOGIN)
+// ==========================================
+// Semua rute di dalem grup ini bakal dicegat sama filter authGuard
+$routes->group('', ['filter' => 'authGuard'], function($routes) {
+    
+    $routes->get('/dashboard', 'Dashboard::index');
+    
+    // Kalau lo punya halaman lain yang butuh login, masukin ke dalem grup ini juga
+    // $routes->get('/profile', 'Profile::index'); 
+});
