@@ -81,6 +81,7 @@ class Filters extends BaseFilters
             // 'invalidchars',
         ],
         'after' => [
+            'toolbar' => ['except' => ['api/*', 'api']],
             // 'honeypot',
             // 'secureheaders',
         ],

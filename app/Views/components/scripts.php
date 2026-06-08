@@ -15,11 +15,18 @@
 
     let globalStats = { masuk: 0, pending: 0, sla: 0, keluar: 0 };
 
-    document.addEventListener('DOMContentLoaded', () => {
-        initChart();
+    function jalankanSistem() {
+        if (!liveChart) initChart();
         refreshAllData();
-        document.getElementById('k_tglinput').valueAsDate = new Date();
-    });
+        const tglInput = document.getElementById('k_tglinput');
+        if (tglInput) tglInput.valueAsDate = new Date();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', jalankanSistem);
+    } else {
+        jalankanSistem();
+    }
 
     function refreshAllData() {
         fetchSuratMasuk();
@@ -35,14 +42,13 @@
         const btnK = document.getElementById('tab-btn-keluar');
         const viewM = document.getElementById('view-masuk');
         const viewK = document.getElementById('view-keluar');
-        const btnTambah = document.getElementById('btn-tambah'); // Ini bisa null kalau pimpinan login
+        const btnTambah = document.getElementById('btn-tambah');
 
         if (mode === 'masuk') {
             btnM.className = "pb-3 text-sm font-bold border-b-2 border-cyber-accent text-cyber-accent transition-all";
             btnK.className = "pb-3 text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-all";
             viewM.classList.remove('hidden'); viewK.classList.add('hidden');
             
-            // Cek dulu tombolnya ada apa nggak
             if (btnTambah) {
                 btnTambah.innerText = "+ Input Surat Masuk"; 
                 btnTambah.setAttribute('onclick', 'openModalMasuk()');
@@ -55,7 +61,6 @@
             btnM.className = "pb-3 text-sm font-bold border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-all";
             viewK.classList.remove('hidden'); viewM.classList.add('hidden');
             
-            // Cek dulu tombolnya ada apa nggak
             if (btnTambah) {
                 btnTambah.innerText = "+ Input Surat Keluar"; 
                 btnTambah.setAttribute('onclick', 'openModalKeluar()');
@@ -68,7 +73,7 @@
 
     function renderPagination(currentPage, totalPages) {
         const container = document.getElementById('pagination-container');
-        if (!container) return; // Jaga-jaga kalau elemennya belum ke-render
+        if (!container) return; 
         container.innerHTML = '';
 
         if (totalPages <= 1) return;
@@ -130,25 +135,29 @@
         if (start) params.append('start_date', start);
         if (end) params.append('end_date', end);
 
+        const BASE_URL = window.location.origin;
+        const url = `${BASE_URL}/api/surat-masuk?${params.toString()}`;
+
         try {
-            const res = await fetch(`http://localhost:5050/api/surat-masuk?${params.toString()}`);
+            const res = await fetch(url);
             const json = await res.json();
+            
             if (json.status === 200) { 
-                dataMasuk = json.data; // FIX: Taruh datanya ke global memori
+                dataMasuk = json.data; 
                 pageMasuk = json.pagination.page;
                 totalPageMasuk = json.pagination.total_pages;
                 
                 globalStats.masuk = json.stats.total;
                 globalStats.pending = json.stats.pending;
                 globalStats.sla = json.stats.sla;
-                updateChart();
+                updateChart(); 
                 
                 if (currentMode === 'masuk') {
                     renderMasukTable(dataMasuk);
                     renderPagination(pageMasuk, totalPageMasuk);
                 }
             }
-        } catch (err) { console.error(err); }
+        } catch (err) { console.error("API Error (Masuk):", err); }
     }
 
     async function fetchSuratKeluar() {
@@ -161,11 +170,12 @@
         if (start) params.append('start_date', start);
         if (end) params.append('end_date', end);
 
+        const BASE_URL = window.location.origin;
         try {
-            const res = await fetch(`http://localhost:5050/api/surat-keluar?${params.toString()}`);
+            const res = await fetch(`${BASE_URL}/api/surat-keluar?${params.toString()}`);
             const json = await res.json();
             if (json.status === 200) { 
-                dataKeluar = json.data; // FIX: Taruh datanya ke global memori
+                dataKeluar = json.data; 
                 pageKeluar = json.pagination.page;
                 totalPageKeluar = json.pagination.total_pages;
                 
@@ -182,7 +192,8 @@
 
     async function fetchAuditLogs() {
         try {
-            const res = await fetch('http://localhost:5050/api/logs');
+            const BASE_URL = window.location.origin;
+            const res = await fetch(`${BASE_URL}/api/logs`);
             const json = await res.json();
             if (json.status === 200) renderLogs(json.data);
         } catch (err) { console.error(err); }
@@ -199,7 +210,7 @@
             let badge = s.status === 'pending' ? (isMandek ? '<span class="bg-red-500/20 text-red-400 border border-red-500/50 px-2 py-1 rounded text-xs font-bold animate-pulse">SLA TERLEWAT</span>' : '<span class="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-xs">Pending</span>') : `<span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-xs uppercase">${s.status}</span>`;
             const rowClass = isMandek ? "bg-red-900/20 hover:bg-red-900/40 cursor-pointer border-l-4 border-red-500" : "hover:bg-gray-700/80 cursor-pointer border-l-4 border-transparent";
             
-            const pdfLink = s.file_pdf ? `<a href="http://localhost:5050/uploads/${s.file_pdf}" target="_blank" onclick="event.stopPropagation();" class="text-cyber-accent hover:underline font-medium text-xs bg-cyan-900/30 px-2 py-1 rounded">📄 PDF</a>` : '';
+            const pdfLink = s.file_pdf ? `<a href="/uploads/${s.file_pdf}" target="_blank" onclick="event.stopPropagation();" class="text-cyber-accent hover:underline font-medium text-xs bg-cyan-900/30 px-2 py-1 rounded">📄 PDF</a>` : '';
             const csvBtn = `<button onclick="exportSingleCSV(${s.id}, 'masuk', '${s.no_surat}', event)" class="text-green-400 hover:text-green-300 font-medium text-xs bg-green-900/30 hover:bg-green-800/50 px-2 py-1 rounded transition-colors">📊 CSV</button>`;
 
             tbody.insertAdjacentHTML('beforeend', `
@@ -221,7 +232,7 @@
         
         arr.forEach((s, i) => {
             const rowNumber = ((pageKeluar - 1) * 10) + i + 1;
-            const pdfLink = s.file_pdf ? `<a href="http://localhost:5050/uploads/${s.file_pdf}" target="_blank" class="text-cyber-accent hover:underline font-medium text-xs bg-cyan-900/30 px-2 py-1 rounded">📄 PDF</a>` : '';
+            const pdfLink = s.file_pdf ? `<a href="/uploads/${s.file_pdf}" target="_blank" class="text-cyber-accent hover:underline font-medium text-xs bg-cyan-900/30 px-2 py-1 rounded">📄 PDF</a>` : '';
             const csvBtn = `<button onclick="exportSingleCSV(${s.id}, 'keluar', '${s.no_surat}', event)" class="text-green-400 hover:text-green-300 font-medium text-xs bg-green-900/30 hover:bg-green-800/50 px-2 py-1 rounded transition-colors">📊 CSV</button>`;
 
             tbody.insertAdjacentHTML('beforeend', `
@@ -258,19 +269,27 @@
         });
     }
 
-    // ================= ANALYTICS CHART =================
+    // ================= ANALYTICS CHART (FIXED ANTI-CRASH) =================
     function updateChart() {
-        document.getElementById('stat-total-masuk').innerText = globalStats.masuk;
-        document.getElementById('stat-pending').innerText = globalStats.pending;
-        document.getElementById('stat-sla').innerText = globalStats.sla;
-        document.getElementById('stat-keluar').innerText = globalStats.keluar;
+        // Cek dulu elemennya ada apa nggak sebelum nyuntik teks (Biar ga hantu)
+        const elMasuk = document.getElementById('stat-total-masuk');
+        if (elMasuk) elMasuk.innerText = globalStats.masuk;
+        
+        const elPending = document.getElementById('stat-pending');
+        if (elPending) elPending.innerText = globalStats.pending;
+        
+        const elSla = document.getElementById('stat-sla');
+        if (elSla) elSla.innerText = globalStats.sla;
+        
+        const elKeluar = document.getElementById('stat-keluar');
+        if (elKeluar) elKeluar.innerText = globalStats.keluar;
 
+        // Update visual chart
         if (liveChart) {
             liveChart.updateSeries([{ name: 'Jumlah Data', data: [globalStats.masuk, globalStats.pending, globalStats.sla, globalStats.keluar] }]);
         }
     }
 
-    // (Fungsi chart & file export lainnya ga berubah, tapi tetep dijadiin satu biar lo tinggal copas)
     function initChart() {
         const options = {
             series: [{ name: 'Jumlah Data', data: [0, 0, 0, 0] }], 
@@ -288,10 +307,12 @@
         liveChart.render();
     }
 
+    // ================= EXPORT & MODALS =================
     async function exportSingleCSV(id, type, noSurat, event) {
         event.stopPropagation();
         try {
-            const endpoint = type === 'masuk' ? `http://localhost:5050/api/surat-masuk` : `http://localhost:5050/api/surat-keluar`;
+            const BASE_URL = window.location.origin;
+            const endpoint = type === 'masuk' ? `${BASE_URL}/api/surat-masuk` : `${BASE_URL}/api/surat-keluar`;
             const res = await fetch(endpoint);
             const json = await res.json();
             const s = json.data.find(x => x.id == id);
@@ -326,7 +347,6 @@
     function openModalMasuk() { document.getElementById('modal-masuk').classList.remove('hidden'); setTimeout(() => { document.getElementById('modal-masuk').classList.remove('opacity-0'); document.getElementById('content-masuk').classList.remove('scale-95'); }, 10); }
     function openModalKeluar() { document.getElementById('modal-keluar').classList.remove('hidden'); setTimeout(() => { document.getElementById('modal-keluar').classList.remove('opacity-0'); document.getElementById('content-keluar').classList.remove('scale-95'); }, 10); }
     
-    // FIX MODAL DETAIL
     function openDetailModal(id) { 
         const s = dataMasuk.find(x => x.id == id);
         if(!s) return alert('Data tidak ditemukan di halaman ini.');
@@ -345,14 +365,18 @@
         const formData = new FormData();
         formData.append('kepada', document.getElementById('m_kepada').value); formData.append('dari', document.getElementById('m_dari').value); formData.append('perihal', document.getElementById('m_perihal').value); formData.append('tanggal_masuk', document.getElementById('m_tanggal').value); formData.append('no_surat', document.getElementById('m_nosurat').value);
         const fileField = document.getElementById('m_file'); if(fileField.files.length > 0) formData.append('file_pdf', fileField.files[0]);
-        try { await fetch('http://localhost:5050/api/surat-masuk', { method: 'POST', body: formData }); closeModal('modal-masuk', 'content-masuk', 'form-masuk'); refreshAllData(); } finally { btn.innerText = 'Simpan Data'; btn.disabled = false; }
+        
+        const BASE_URL = window.location.origin;
+        try { await fetch(`${BASE_URL}/api/surat-masuk`, { method: 'POST', body: formData }); closeModal('modal-masuk', 'content-masuk', 'form-masuk'); refreshAllData(); } finally { btn.innerText = 'Simpan Data'; btn.disabled = false; }
     }
 
     async function submitDisposisi(e) {
         e.preventDefault();
         const id = document.getElementById('dispo-id').value;
         const p = new URLSearchParams({ no_dispo: document.getElementById('dispo-no').value, disposisi_kabag: document.getElementById('dispo-kabag').value, disposisi_kasubag: document.getElementById('dispo-kasubag').value });
-        await fetch(`http://localhost:5050/api/surat-masuk/update/${id}`, { method: 'POST', body: p });
+        
+        const BASE_URL = window.location.origin;
+        await fetch(`${BASE_URL}/api/surat-masuk/update/${id}`, { method: 'POST', body: p });
         closeModal('modal-detail', 'content-detail', 'form-dispo'); refreshAllData();
     }
 
@@ -362,6 +386,8 @@
         const formData = new FormData();
         formData.append('kepada', document.getElementById('k_kepada').value); formData.append('no_surat', document.getElementById('k_nosurat').value); formData.append('dari', document.getElementById('k_dari').value); formData.append('tanggal_surat', document.getElementById('k_tglsurat').value); formData.append('perihal', document.getElementById('k_perihal').value); formData.append('tanggal_input', document.getElementById('k_tglinput').value);
         const fileField = document.getElementById('k_file'); if(fileField.files.length > 0) formData.append('file_pdf', fileField.files[0]);
-        try { await fetch('http://localhost:5050/api/surat-keluar', { method: 'POST', body: formData }); closeModal('modal-keluar', 'content-keluar', 'form-keluar'); refreshAllData(); } finally { btn.innerText = 'Kirim Data'; btn.disabled = false; }
+        
+        const BASE_URL = window.location.origin;
+        try { await fetch(`${BASE_URL}/api/surat-keluar`, { method: 'POST', body: formData }); closeModal('modal-keluar', 'content-keluar', 'form-keluar'); refreshAllData(); } finally { btn.innerText = 'Kirim Data'; btn.disabled = false; }
     }
 </script>

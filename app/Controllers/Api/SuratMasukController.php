@@ -12,6 +12,8 @@ class SuratMasukController extends ResourceController
 
     public function index()
     {
+        session()->close();
+
         $model = new SuratMasukModel();
         $db = \Config\Database::connect();
         

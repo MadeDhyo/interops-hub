@@ -12,6 +12,8 @@ class SuratKeluarController extends ResourceController
 
     public function index()
     {
+        session_write_close();
+
         $model = new SuratKeluarModel();
         $db = \Config\Database::connect();
         
@@ -35,12 +37,15 @@ class SuratKeluarController extends ResourceController
         $data = $model->orderBy('id', 'DESC')->paginate($limit, 'default', $page);
         $pager = $model->pager;
 
-        $totalKeluar = $db->table('surat_keluar')->countAll();
+        // TAMBAHIN INI BIAR JS GAK CRASH
+        $stats = [
+            'total' => $db->table('surat_keluar')->countAll()
+        ];
 
         return $this->respond([
             'status' => 200,
             'data' => $data,
-            'stats' => ['total' => $totalKeluar],
+            'stats' => $stats, // PASTIKAN INI IKUT DIKIRIM
             'pagination' => [
                 'page' => (int)$page,
                 'total_pages' => $pager->getPageCount()
