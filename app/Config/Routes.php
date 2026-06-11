@@ -26,6 +26,10 @@ $routes->get('/benerin-password', 'Auth::perbaiki_password');
 $routes->group('', ['filter' => 'authGuard'], function($routes) {
     
     $routes->get('/dashboard', 'Dashboard::index');
+    $routes->get('dashboard', 'Dashboard::index', ['filter' => 'authGuard']);
+    $routes->get('surat-masuk', 'Dashboard::surat_masuk', ['filter' => 'authGuard']);
+    $routes->get('surat-keluar', 'Dashboard::surat_keluar', ['filter' => 'authGuard']);
+    $routes->get('settings', 'Dashboard::settings', ['filter' => 'authGuard']);
     
     // Kalau lo punya halaman lain yang butuh login, masukin ke dalem grup ini juga
     // $routes->get('/profile', 'Profile::index'); 

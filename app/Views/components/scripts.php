@@ -349,12 +349,53 @@
     
     function openDetailModal(id) { 
         const s = dataMasuk.find(x => x.id == id);
-        if(!s) return alert('Data tidak ditemukan di halaman ini.');
+        if(!s) return alert('Data enkripsi korup atau tidak ditemukan.');
         
-        document.getElementById('det-no').innerText = s.no_surat; document.getElementById('det-dari').innerText = s.dari;
-        document.getElementById('dispo-id').value = s.id; document.getElementById('dispo-no').value = s.no_dispo || '';
-        document.getElementById('dispo-kabag').value = s.disposisi_kabag || ''; document.getElementById('dispo-kasubag').value = s.disposisi_kasubag || '';
-        document.getElementById('modal-detail').classList.remove('hidden'); setTimeout(() => { document.getElementById('modal-detail').classList.remove('opacity-0'); document.getElementById('content-detail').classList.remove('scale-95'); }, 10);
+        // Tampilkan data statis di modal (Asal surat & nomor surat asli)
+        document.getElementById('det-no').innerText = s.no_surat; 
+        document.getElementById('det-dari').innerText = s.dari;
+        
+        // Isi value default ke dalam form input modal
+        document.getElementById('dispo-id').value = s.id; 
+        
+        const elNo = document.getElementById('dispo-no');
+        const elKabag = document.getElementById('dispo-kabag');
+        const elKasubag = document.getElementById('dispo-kasubag');
+        
+        elNo.value = s.no_dispo || '';
+        elKabag.value = s.disposisi_kabag || ''; 
+        elKasubag.value = s.disposisi_kasubag || '';
+        
+        // Ambil role user aktif, paksa ke lowercase & buang spasi hantu biar gak lolos check
+        const userRole = '<?= session()->get('role') ?>'.toLowerCase().trim();
+        
+        // JURUS LOCKING RBAC: Pimpinan CUMA bisa ngedit Kasubag
+        if (userRole === 'pimpinan') {
+            elNo.disabled = true;
+            elKabag.disabled = true;
+            elKasubag.disabled = false; // Hanya kolom ini yang bebas diketik pimpinan
+            
+            // Ubah visual styling ke mode Matte Dark (Penanda terkunci total)
+            const lockedClass = "w-full bg-cyber-900/60 border border-gray-800 rounded-lg py-2 px-3 text-sm text-gray-500 cursor-not-allowed shadow-inner focus:outline-none";
+            elNo.className = lockedClass;
+            elKabag.className = lockedClass;
+            elKasubag.className = "w-full bg-cyber-900 border border-gray-700 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-tertiary shadow-inner";
+        } else {
+            // Kalau admin atau staf_ops yang masuk, buka semua gemboknya
+            elNo.disabled = false;
+            elKabag.disabled = false;
+            elKasubag.disabled = false;
+            
+            // Kembalikan ke style input normal interops-hub
+            const normalClass = "w-full bg-cyber-900 border border-gray-700 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-tertiary shadow-inner";
+            elNo.className = normalClass;
+            elKabag.className = normalClass;
+            elKasubag.className = normalClass;
+        }
+        
+        // Munculkan modal detail disposisi
+        document.getElementById('modal-detail').classList.remove('hidden'); 
+        setTimeout(() => { document.getElementById('modal-detail').classList.remove('opacity-0'); document.getElementById('content-detail').classList.remove('scale-95'); }, 10);
     }
     
     function closeModal(m, c, f) { document.getElementById(m).classList.add('opacity-0'); document.getElementById(c).classList.add('scale-95'); setTimeout(() => { document.getElementById(m).classList.add('hidden'); document.getElementById(f).reset(); }, 300); }
